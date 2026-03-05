@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>能量站</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --pink:#f48fb1; --pink-lt:#fce4ec; --blue:#81d4fa; --blue-lt:#e1f5fe;
+            --yellow:#fff3e0; --purple:#ce93d8; --purple-dk:#7b1fa2;
+            --brown:#5d4037; --orange:#ff8a65;
+        }
+        @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+        @keyframes sparkle{0%,100%{opacity:.2;transform:scale(.7)}50%{opacity:1;transform:scale(1.3)}}
+        @keyframes slideUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+        @keyframes pop{0%{transform:scale(.3);opacity:0}60%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
+        @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+        @keyframes bubbleUp{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-55px) scale(.4)}}
+        @keyframes wave{0%,100%{transform:translateX(0)}50%{transform:translateX(-18px)}}
+        @keyframes munch{0%,100%{transform:rotate(0)}25%{transform:rotate(-10deg)}75%{transform:rotate(10deg)}}
+        @keyframes toastIn{from{opacity:0;transform:translate(-50%,20px)}to{opacity:1;transform:translate(-50%,0)}}
+        @keyframes toastOut{from{opacity:1;transform:translate(-50%,0)}to{opacity:0;transform:translate(-50%,-20px)}}
+        @keyframes heartFloat{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-80px) scale(.6) rotate(15deg)}}
+        @keyframes breathe{0%,100%{transform:scale(1);opacity:.7}50%{transform:scale(1.12);opacity:1}}
+        @keyframes shimmer{0%{background-position:-200% center}100%{background-position:200% center}}
+        @keyframes bounce{0%,100%{transform:translateY(0)}40%{transform:translateY(-6px)}60%{transform:translateY(-3px)}}
+        @keyframes shake{0%,100%{transform:rotate(0)}20%{transform:rotate(-12deg)}40%{transform:rotate(12deg)}60%{transform:rotate(-8deg)}80%{transform:rotate(8deg)}}
+        @keyframes fadeSlide{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:translateX(0)}}
+        @keyframes glow{0%,100%{box-shadow:0 0 8px rgba(244,143,177,.3)}50%{box-shadow:0 0 20px rgba(244,143,177,.6)}}
+        @keyframes petBounce{0%,100%{transform:translateY(0) rotate(0)}30%{transform:translateY(-8px) rotate(-5deg)}60%{transform:translateY(-4px) rotate(3deg)}}
+        @keyframes starShoot{0%{opacity:1;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(60px,-60px) scale(.3)}}
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+            background: linear-gradient(150deg, #fce4ec 0%, #e8eaf6 25%, #fff3e0 50%, #f3e5f5 75%, #e1f5fe 100%);
+            background-size: 400% 400%;
+            animation: shimmer 20s ease-in-out infinite;
+            min-height: 100vh; color: var(--brown);
+            overflow-x: hidden; -webkit-tap-highlight-color: transparent;
+        }
+        .deco-layer{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+        .deco-dot{position:absolute;border-radius:50%;animation:sparkle 4s ease-in-out infinite}
+        .container{position:relative;z-index:1;max-width:460px;margin:0 auto;padding:16px 14px 50px}
+
+        /* Header */
+        .header{text-align:center;padding:20px 0 12px}
+        .header-icon{font-size:52px;display:inline-block;animation:float 3s ease-in-out infinite}
+        .header h1{font-size:24px;font-weight:800;background:linear-gradient(135deg,#e91e63,#9c27b0,#2196f3);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-top:6px}
+        .header .sub{font-size:13px;color:var(--purple);margin-top:2px}
+
+        /* Card */
+        .card{background:rgba(255,255,255,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:22px;padding:22px;margin-bottom:14px;box-shadow:0 4px 24px rgba(0,0,0,.04);border:1px solid rgba(255,255,255,.65);animation:slideUp .6s ease-out backwards}
+        .card:nth-child(2){animation-delay:.05s}.card:nth-child(3){animation-delay:.1s}.card:nth-child(4){animation-delay:.15s}.card:nth-child(5){animation-delay:.2s}.card:nth-child(6){animation-delay:.25s}.card:nth-child(7){animation-delay:.3s}.card:nth-child(8){animation-delay:.35s}.card:nth-child(9){animation-delay:.4s}.card:nth-child(10){animation-delay:.45s}.card:nth-child(11){animation-delay:.5s}.card:nth-child(12){animation-delay:.55s}
+        .card-head{font-size:15px;font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:7px}
+        .card-head .ic{font-size:20px}
+
+        /* 1. Countdown */
+        .cd-card{background:linear-gradient(135deg,rgba(255,183,197,.45),rgba(206,147,216,.35));text-align:center;border:1px solid rgba(255,255,255,.7)}
+        .cd-card .card-head{justify-content:center}
+        .cd-setting{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+        .cd-setting label{font-size:13px;color:var(--purple-dk)}
+        .cd-setting input[type="time"]{border:2px solid rgba(171,71,188,.25);border-radius:10px;padding:5px 10px;font-size:15px;color:#6a1b9a;background:rgba(255,255,255,.7);outline:none;font-family:inherit;transition:border-color .2s}
+        .cd-setting input[type="time"]:focus{border-color:#ab47bc}
+        .cd-grid{display:flex;justify-content:center;gap:8px;margin:14px 0}
+        .cd-box{background:rgba(255,255,255,.75);border-radius:14px;padding:10px 4px;min-width:62px;text-align:center}
+        .cd-num{font-size:34px;font-weight:800;color:#c2185b;line-height:1;font-variant-numeric:tabular-nums}
+        .cd-lbl{font-size:11px;color:#8e24aa;margin-top:3px}
+        .cd-msg{font-size:13px;color:var(--purple-dk);margin-top:4px}
+
+        /* 2. Water */
+        .water-row{display:flex;align-items:center;gap:14px}
+        .cup{width:56px;height:96px;border:3px solid #90caf9;border-top:none;border-radius:0 0 12px 12px;position:relative;overflow:hidden;background:rgba(255,255,255,.5);flex-shrink:0}
+        .cup-fill{position:absolute;bottom:0;left:0;width:100%;background:linear-gradient(to top,#42a5f5,#90caf9);transition:height .5s cubic-bezier(.34,1.56,.64,1);border-radius:0 0 9px 9px}
+        .cup-fill::after{content:'';position:absolute;top:-3px;left:0;width:200%;height:7px;background:rgba(255,255,255,.45);border-radius:50%;animation:wave 2.2s ease-in-out infinite}
+        .cup-bubbles{position:absolute;inset:0;pointer-events:none}
+        .bub{position:absolute;bottom:10%;width:7px;height:7px;background:rgba(255,255,255,.75);border-radius:50%;animation:bubbleUp 1s ease-out forwards}
+        .water-info{flex:1}
+        .water-cnt{font-size:14px;color:#1565c0;margin-bottom:8px;font-weight:500}
+        .water-btn{background:linear-gradient(135deg,#81d4fa,#4fc3f7);color:#fff;border:none;padding:9px 18px;border-radius:22px;font-size:14px;cursor:pointer;transition:all .2s;box-shadow:0 3px 12px rgba(79,195,247,.4);white-space:nowrap}
+        .water-btn:hover{transform:scale(1.05)}.water-btn:active{transform:scale(.94)}
+        .water-praise{font-size:13px;color:#e91e63;margin-top:8px;min-height:18px}
+
+        /* 3. Cheer */
+        .cheer-area{text-align:center}
+        .cheer-btn{background:linear-gradient(135deg,var(--pink),var(--purple));color:#fff;border:none;padding:11px 26px;border-radius:22px;font-size:15px;cursor:pointer;transition:all .2s;box-shadow:0 3px 15px rgba(244,143,177,.5)}
+        .cheer-btn:hover{transform:scale(1.05)}.cheer-btn:active{transform:scale(.94)}
+        .cheer-msg{margin-top:14px;font-size:15px;color:#6a1b9a;line-height:1.65;min-height:48px;display:flex;align-items:center;justify-content:center;padding:0 6px}
+
+        /* 4. Noise */
+        .noise-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+        .noise-item{display:flex;flex-direction:column;align-items:center;gap:5px;padding:14px 6px;border-radius:16px;border:2px solid #e8e0e0;background:rgba(255,255,255,.55);cursor:pointer;transition:all .25s;font-size:13px;color:var(--brown)}
+        .noise-item .ni{font-size:28px}
+        .noise-item:hover{border-color:var(--purple);background:rgba(206,147,216,.08)}
+        .noise-item.on{border-color:#ab47bc;background:linear-gradient(135deg,rgba(206,147,216,.18),rgba(255,183,197,.18));box-shadow:0 2px 12px rgba(171,71,188,.18)}
+        .noise-item.on::after{content:'playing';font-size:9px;color:#ab47bc;margin-top:1px}
+        .noise-tip{text-align:center;margin-top:10px;font-size:12px;color:#ab47bc;min-height:16px}
+
+        /* 5. Snack */
+        .snack-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:12px}
+        .snack-cell{display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 3px;border-radius:14px;border:2px solid #f0e0d6;background:rgba(255,243,224,.5);cursor:pointer;transition:all .2s;user-select:none;position:relative}
+        .snack-cell:hover{border-color:var(--orange);background:rgba(255,171,145,.1)}
+        .snack-cell:active{transform:scale(.92)}
+        .snack-cell .se{font-size:24px}
+        .snack-cell.eating .se{animation:munch .3s ease-in-out}
+        .snack-cell .sn{font-size:10px;color:#6d4c41}
+        .snack-badge{position:absolute;top:-5px;right:-5px;background:#ff7043;color:#fff;font-size:9px;font-weight:700;width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;animation:pop .3s ease-out;box-shadow:0 1px 4px rgba(255,112,67,.4)}
+        .snack-foot{display:flex;align-items:center;justify-content:space-between;gap:6px}
+        .snack-kcal{font-size:13px;color:#e65100;font-weight:500}
+        .snack-kcal b{font-size:19px;font-weight:800}
+        .snack-rst{background:none;border:1px solid #e0c8b8;border-radius:12px;padding:3px 10px;font-size:11px;color:#a1887f;cursor:pointer;transition:all .2s}
+        .snack-rst:hover{border-color:var(--orange);color:#ff7043}
+        .snack-bar{width:100%;height:7px;background:#f5e6da;border-radius:4px;margin-top:10px;overflow:hidden}
+        .snack-bar-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,#ffcc80,#ff8a65);transition:width .5s cubic-bezier(.34,1.56,.64,1);max-width:100%}
+        .snack-bar-lbl{display:flex;justify-content:space-between;font-size:10px;color:#a1887f;margin-top:3px}
+
+        /* 6. Mood */
+        .mood-row{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+        .mood-btn{font-size:32px;background:rgba(255,255,255,.5);border:2px solid #e8e0e0;border-radius:16px;width:56px;height:56px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .25s;position:relative;overflow:hidden}
+        .mood-btn:hover{transform:scale(1.12);border-color:var(--pink)}
+        .mood-btn.picked{border-color:#e91e63;background:rgba(233,30,99,.08)}
+        .mood-record{text-align:center;margin-top:12px;font-size:13px;color:#8e24aa;min-height:20px}
+        .heart-particle{position:absolute;font-size:14px;animation:heartFloat 1.2s ease-out forwards}
+
+        /* 7. Breathe */
+        .stretch-area{text-align:center}
+        .stretch-circle{width:120px;height:120px;border-radius:50%;background:linear-gradient(135deg,rgba(129,212,250,.3),rgba(206,147,216,.3));border:3px solid rgba(171,71,188,.25);display:flex;align-items:center;justify-content:center;margin:0 auto 14px;font-size:16px;color:var(--purple-dk);font-weight:600;transition:all .4s;cursor:pointer}
+        .stretch-circle.breathing{animation:breathe 4s ease-in-out infinite;border-color:#ab47bc}
+        .stretch-text{font-size:13px;color:#7b1fa2;min-height:20px}
+
+        /* 8. Anime Quote */
+        .anime-card{background:linear-gradient(135deg,rgba(129,212,250,.25),rgba(206,147,216,.2))}
+        .anime-display{text-align:center;min-height:100px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+        .anime-quote{font-size:15px;color:#4a148c;line-height:1.7;font-style:italic;padding:0 8px}
+        .anime-source{font-size:12px;color:#ab47bc;font-weight:600}
+        .anime-btn{background:linear-gradient(135deg,#64b5f6,#7e57c2);color:#fff;border:none;padding:9px 22px;border-radius:22px;font-size:14px;cursor:pointer;transition:all .2s;box-shadow:0 3px 12px rgba(126,87,194,.4);margin-top:8px}
+        .anime-btn:hover{transform:scale(1.05)}.anime-btn:active{transform:scale(.94)}
+
+        /* 9. Pet */
+        .pet-area{text-align:center}
+        .pet-display{font-size:72px;cursor:pointer;display:inline-block;transition:transform .2s;user-select:none}
+        .pet-display:active{transform:scale(.9)}
+        .pet-display.happy{animation:petBounce .5s ease-in-out}
+        .pet-info{margin-top:8px}
+        .pet-name{font-size:15px;font-weight:600;color:#6a1b9a}
+        .pet-mood{font-size:12px;color:#ab47bc;margin-top:2px}
+        .pet-stats{display:flex;justify-content:center;gap:16px;margin-top:12px}
+        .pet-stat{text-align:center}
+        .pet-stat-label{font-size:10px;color:#a1887f}
+        .pet-stat-bar{width:60px;height:6px;background:#f0e0d6;border-radius:3px;margin-top:3px;overflow:hidden}
+        .pet-stat-fill{height:100%;border-radius:3px;transition:width .4s ease}
+        .pet-stat-fill.hp{background:linear-gradient(90deg,#ef9a9a,#e91e63)}
+        .pet-stat-fill.joy{background:linear-gradient(90deg,#ffcc80,#ff9800)}
+        .pet-stat-fill.energy{background:linear-gradient(90deg,#a5d6a7,#4caf50)}
+        .pet-actions{display:flex;justify-content:center;gap:8px;margin-top:12px;flex-wrap:wrap}
+        .pet-act{background:rgba(255,255,255,.6);border:1.5px solid #e8e0e0;border-radius:14px;padding:6px 14px;font-size:12px;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:4px}
+        .pet-act:hover{border-color:var(--purple);background:rgba(206,147,216,.1)}
+        .pet-act:active{transform:scale(.94)}
+        .pet-msg{font-size:12px;color:#e91e63;margin-top:8px;min-height:16px}
+        .pet-stars{position:absolute;pointer-events:none}
+        .pet-star{position:absolute;animation:starShoot .8s ease-out forwards;font-size:16px}
+
+        /* 10. Fortune */
+        .fortune-area{text-align:center}
+        .fortune-ball{width:100px;height:100px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#e1bee7,#9c27b0);display:flex;align-items:center;justify-content:center;margin:0 auto 12px;cursor:pointer;transition:all .3s;box-shadow:0 4px 20px rgba(156,39,176,.3);position:relative;overflow:hidden}
+        .fortune-ball::before{content:'';position:absolute;top:12%;left:20%;width:30%;height:20%;background:rgba(255,255,255,.4);border-radius:50%;transform:rotate(-30deg)}
+        .fortune-ball:hover{transform:scale(1.08)}.fortune-ball:active{transform:scale(.95)}
+        .fortune-ball.shaking{animation:shake .5s ease-in-out}
+        .fortune-inner{font-size:20px;color:rgba(255,255,255,.9);font-weight:700;text-shadow:0 1px 3px rgba(0,0,0,.2)}
+        .fortune-result{font-size:15px;color:#6a1b9a;font-weight:600;min-height:24px;margin-top:4px}
+        .fortune-detail{font-size:12px;color:#ab47bc;min-height:18px;margin-top:4px}
+
+        /* 11. Todo */
+        .todo-input-row{display:flex;gap:8px;margin-bottom:12px}
+        .todo-input{flex:1;border:2px solid #e8e0e0;border-radius:14px;padding:8px 14px;font-size:14px;outline:none;font-family:inherit;background:rgba(255,255,255,.6);color:var(--brown);transition:border-color .2s}
+        .todo-input:focus{border-color:var(--purple)}
+        .todo-input::placeholder{color:#bbb}
+        .todo-add{background:linear-gradient(135deg,var(--pink),var(--purple));color:#fff;border:none;padding:8px 16px;border-radius:14px;font-size:14px;cursor:pointer;transition:all .2s;white-space:nowrap}
+        .todo-add:hover{transform:scale(1.05)}.todo-add:active{transform:scale(.94)}
+        .todo-list{list-style:none}
+        .todo-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(0,0,0,.05);animation:fadeSlide .3s ease-out}
+        .todo-item:last-child{border-bottom:none}
+        .todo-check{width:22px;height:22px;border-radius:50%;border:2px solid #ce93d8;cursor:pointer;transition:all .2s;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff;background:transparent}
+        .todo-check.done{background:linear-gradient(135deg,var(--pink),var(--purple));border-color:transparent}
+        .todo-text{flex:1;font-size:14px;color:var(--brown);transition:all .2s}
+        .todo-text.done{text-decoration:line-through;color:#bbb}
+        .todo-del{background:none;border:none;font-size:16px;color:#ccc;cursor:pointer;padding:4px;transition:color .2s}
+        .todo-del:hover{color:#e91e63}
+        .todo-empty{text-align:center;font-size:13px;color:#bbb;padding:16px 0}
+
+        /* Toast */
+        .toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.72);color:#fff;padding:9px 22px;border-radius:20px;font-size:13px;z-index:999;animation:toastIn .3s ease-out;pointer-events:none;white-space:nowrap;max-width:90vw;overflow:hidden;text-overflow:ellipsis}
+        .toast.hide{animation:toastOut .3s ease-in forwards}
+        .footer{text-align:center;padding:18px 0 8px;font-size:12px;color:var(--purple)}
+
+        @media(min-width:768px){
+            .container{padding:28px 20px 56px}
+            .header-icon{font-size:60px}.header h1{font-size:28px}
+            .cd-num{font-size:40px}.cd-box{min-width:74px;padding:12px 6px}
+        }
+    </style>
+</head>
+<body>
+<div class="deco-layer" id="decoLayer"></div>
+<div class="container">
+
+    <div class="header">
+        <div class="header-icon">&#127775;</div>
+        <h1>能量站</h1>
+        <p class="sub">充满电，继续发光~</p>
+    </div>
+
+    <!-- 1 倒计时 -->
+    <div class="card cd-card">
+        <div class="card-head"><span class="ic">&#9200;</span> 下班倒计时</div>
+        <div class="cd-setting"><label>目标时间</label><input type="time" id="cdTime" value="08:00"></div>
+        <div class="cd-grid">
+            <div class="cd-box"><div class="cd-num" id="cdH">--</div><div class="cd-lbl">小时</div></div>
+            <div class="cd-box"><div class="cd-num" id="cdM">--</div><div class="cd-lbl">分钟</div></div>
+            <div class="cd-box"><div class="cd-num" id="cdS">--</div><div class="cd-lbl">秒</div></div>
+        </div>
+        <div class="cd-msg" id="cdMsg">加载中...</div>
+    </div>
+
+    <!-- 2 喝水 -->
+    <div class="card">
+        <div class="card-head"><span class="ic">&#128167;</span> 喝水打卡机</div>
+        <div class="water-row">
+            <div class="cup"><div class="cup-fill" id="cupFill" style="height:0%"></div><div class="cup-bubbles" id="cupBub"></div></div>
+            <div class="water-info">
+                <div class="water-cnt">已喝 <strong id="wCnt">0</strong> / 8 杯</div>
+                <button class="water-btn" id="wBtn">喝了一口水 &#9749;&#65039;</button>
+                <div class="water-praise" id="wPraise"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3 激励 -->
+    <div class="card">
+        <div class="card-head"><span class="ic">&#128150;</span> 摸鱼激励生成器</div>
+        <div class="cheer-area">
+            <button class="cheer-btn" id="cheerBtn">我很累，求安慰 &#129402;</button>
+            <div class="cheer-msg" id="cheerMsg"></div>
+        </div>
+    </div>
+
+    <!-- 4 白噪音 -->
+    <div class="card">
+        <div class="card-head"><span class="ic">&#127911;</span> 白噪音播放器</div>
+        <div class="noise-grid">
+            <div class="noise-item" data-s="rain"><span class="ni">&#127783;&#65039;</span><span>雨声</span></div>
+            <div class="noise-item" data-s="cafe"><span class="ni">&#9749;</span><span>咖啡馆</span></div>
+            <div class="noise-item" data-s="fire"><span class="ni">&#128293;</span><span>壁炉</span></div>
+            <div class="noise-item" data-s="night"><span class="ni">&#129435;</span><span>虫鸣</span></div>
+        </div>
+        <div class="noise-tip" id="noiseTip"></div>
+    </div>
+
+    <!-- 5 零食 -->
+    <div class="card">
+        <div class="card-head"><span class="ic">&#127849;</span> 零食能量补给站</div>
+        <div class="snack-grid" id="snackGrid"></div>
+        <div class="snack-foot"><div class="snack-kcal">&#127793; 已摄入 <b id="skKcal">0</b> kcal</div><button class="snack-rst" id="skRst">清零</button></div>
+        <div class="snack-bar"><div class="snack-bar-fill" id="skBar" style="width:0%"></div></div>
+        <div class="snack-bar-lbl"><span>0</span><span id="skTip">还没开吃，肚子咕咕叫~</span><span>500kcal</span></div>
+    </div>
+
+    <!-- 6 心情 -->
+    <div class="card">
+        <div class="card-head"><span class="ic">&#127752;</span> 今日心情打卡</div>
+        <div class="mood-row" id="moodRow">
+            <div class="mood-btn" data-mood="&#128525;" data-label="开心到飞起"><span>&#128525;</span></div>
+            <div class="mood-btn" data-mood="&#128522;" data-label="还不错呢"><span>&#128522;</span></div>
+            <div class="mood-btn" data-mood="&#128528;" data-label="平平淡淡"><span>&#128528;</span></div>
+            <div class="mood-btn" data-mood="&#128553;" data-label="有点累了"><span>&#128553;</span></div>
+            <div class="mood-btn" data-mood="&#128557;" data-label="想回家"><span>&#128557;</span></div>
+        </div>
+        <div class="mood-record" id="moodRec"></div>
+    </div>
+
+    <!-- 7 呼吸 -->
+    <div class="card">
+        <div class="card-head"><span class="ic">&#127808;</span> 深呼吸放松</div>
+        <div class="stretch-area">
+            <div class="stretch-circle" id="breathCircle">点击开始</div>
+            <div class="stretch-text" id="breathText">跟着节奏深呼吸，放松身心~</div>
+        </div>
+    </div>
+
+    <!-- 8 动漫语录 NEW -->
+    <div class="card anime-card">
+        <div class="card-head"><span class="ic">&#9889;</span> 动漫能量语录</div>
+        <div class="anime-display">
+            <div class="anime-quote" id="animeQuote">点击下方按钮，获取来自二次元的力量!</div>
+            <div class="anime-source" id="animeSource"></div>
+            <button class="anime-btn" id="animeBtn">&#127775; 召唤二次元能量</button>
+        </div>
+    </div>
+
+    <!-- 9 桌面宠物 NEW -->
+    <div class="card">
+        <div class="card-head"><span class="ic">&#128049;</span> 桌面小伙伴</div>
+        <div class="pet-area" style="position:relative">
+            <div class="pet-display" id="petDisplay">&#128049;</div>
+            <div class="pet-info">
+                <div class="pet-name" id="petName">小橘</div>
+                <div class="pet-mood" id="petMood">心情：开心</div>
+            </div>
+            <div class="pet-stats">
+                <div class="pet-stat"><div class="pet-stat-label">&#10084;&#65039; 饱腹</div><div class="pet-stat-bar"><div class="pet-stat-fill hp" id="petHp" style="width:70%"></div></div></div>
+                <div class="pet-stat"><div class="pet-stat-label">&#128156; 心情</div><div class="pet-stat-bar"><div class="pet-stat-fill joy" id="petJoy" style="width:60%"></div></div></div>
+                <div class="pet-stat"><div class="pet-stat-label">&#9889; 活力</div><div class="pet-stat-bar"><div class="pet-stat-fill energy" id="petEn" style="width:50%"></div></div></div>
+            </div>
+            <div class="pet-actions">
+                <div class="pet-act" data-act="feed"><span>&#127833;</span> 喂食</div>
+                <div class="pet-act" data-act="pet"><span>&#128400;</span> 摸头</div>
+                <div class="pet-act" data-act="play"><span>&#127934;</span> 玩耍</div>
+                <div class="pet-act" data-act="sleep"><span>&#128164;</span> 睡觉</div>
+            </div>
+            <div class="pet-msg" id="petMsg"></div>
+        </div>
+    </div>
+
+    <!-- 10 每日运势 NEW -->
+    <div class="card">
+        <div class="card-head"><span class="ic">&#128302;</span> 今日运势占卜</div>
+        <div class="fortune-area">
+            <div class="fortune-ball" id="fortuneBall"><div class="fortune-inner">?</div></div>
+            <div class="fortune-result" id="fortuneResult">点击水晶球，看看今天运势~</div>
+            <div class="fortune-detail" id="fortuneDetail"></div>
+        </div>
+    </div>
+
+    <!-- 11 待办 NEW -->
+    <div class="card">
+        <div class="card-head"><span class="ic">&#128221;</span> 今日小目标</div>
+        <div class="todo-input-row">
+            <input class="todo-input" id="todoInput" placeholder="写点小目标..." maxlength="50">
+            <button class="todo-add" id="todoAdd">添加</button>
+        </div>
+        <ul class="todo-list" id="todoList"></ul>
+        <div class="todo-empty" id="todoEmpty">还没有目标，写一个吧~</div>
+    </div>
+
+    <div class="footer">用爱发电 · 专属定制 &#10084;&#65039;</div>
+</div>
+
+<script>
+/* ===== 装饰 ===== */
+!function(){var c=document.getElementById('decoLayer'),cl=['#ffcc80','#f48fb1','#81d4fa','#ce93d8','#a5d6a7'];for(var i=0;i<35;i++){var d=document.createElement('div');d.className='deco-dot';d.style.left=Math.random()*100+'%';d.style.top=Math.random()*100+'%';d.style.width=d.style.height=(3+Math.random()*5)+'px';d.style.background=cl[~~(Math.random()*cl.length)];d.style.animationDelay=Math.random()*5+'s';d.style.animationDuration=(3+Math.random()*4)+'s';c.appendChild(d)}}();
+
+/* ===== 1. 倒计时 ===== */
+!function(){var inp=document.getElementById('cdTime'),K='es_cd_time',sv=localStorage.getItem(K);if(sv)inp.value=sv;inp.onchange=function(){localStorage.setItem(K,this.value)};var ms=['再坚持一下下，很快就解放啦~','你是最棒的!','每一秒都在靠近温暖的被窝~','此刻的你，闪闪发光!'];function t(){var p=inp.value.split(':'),now=new Date(),tg=new Date(now);tg.setHours(+p[0],+p[1],0,0);if(now>=tg)tg.setDate(tg.getDate()+1);var d=Math.max(0,tg-now);document.getElementById('cdH').textContent=String(~~(d/36e5)).padStart(2,'0');document.getElementById('cdM').textContent=String(~~(d%36e5/6e4)).padStart(2,'0');document.getElementById('cdS').textContent=String(~~(d%6e4/1e3)).padStart(2,'0');document.getElementById('cdMsg').textContent=d===0?'下班啦！冲冲冲！\uD83C\uDF89':ms[~~(now.getMinutes()/15)%ms.length]}t();setInterval(t,1000)}();
+
+/* ===== 2. 喝水 ===== */
+!function(){var M=8,c=0,ps=['太棒了！皮肤水嫩嫩~','护士长都夸你乖！','多喝水，做最水灵的崽!','好乖好乖，再来一杯~','补水成功，元气+10!','水润女孩就是你本人!','这杯水值一个大大的赞!','喝水使人快乐！'];var btn=document.getElementById('wBtn'),fl=document.getElementById('cupFill'),ce=document.getElementById('wCnt'),pe=document.getElementById('wPraise'),bb=document.getElementById('cupBub');btn.onclick=function(){if(c>=M){toast('水已经喝够啦~');return}c++;ce.textContent=c;fl.style.height=c/M*100+'%';pe.textContent=ps[~~(Math.random()*ps.length)];for(var i=0;i<3;i++){var b=document.createElement('div');b.className='bub';b.style.left=(20+Math.random()*60)+'%';b.style.animationDelay=Math.random()*.3+'s';bb.appendChild(b);setTimeout(function(e){e.remove()},1200,b)}if(c>=M)btn.textContent='喝满啦 \uD83C\uDF89'}}();
+
+/* ===== 3. 激励 ===== */
+!function(){var qs=['坚持住！下班请你吃火锅！\uD83C\uDF72','你现在的疲惫都是为了拯救世界，超人！\uD83E\uDDB8\u200D\u2640\uFE0F','虽然很累，但此刻的你发着光耶！\u2728','再撑一会儿，太阳公公已经在路上啦~\uD83C\uDF05','你不是一个人在战斗！大家都在心里给你鼓掌!\uD83D\uDC4F','困了就偷偷打个哈欠，我不说~\uD83E\uDD2B','等下班了去吃顿好的！你值得最好的美食!\uD83E\uDD50','此刻的月亮特别亮，因为有你在呀~\uD83C\uDF1D','你的黑眼圈是勋章，你的坚持是荣耀!\uD83C\uDFC5','熬过去，你就是最强打工人!\uD83D\uDCAA','别怕，美梦已经在等着你~\uD83D\uDECC','你比你想象的更强大！加油鸭!\uD83E\uDD86','此刻的你，在某个人眼里就是天使!\uD83D\uDC7C','累了就深呼吸，全世界都在陪你~\uD83C\uDF0D','下班以后的被窝会更香~\uD83E\uDD70','宇宙那么大，谢谢你今天也在认真发光\u2B50','咖啡续命中...你已经超越了99%的人!\u2615'];var last=-1,btn=document.getElementById('cheerBtn'),msg=document.getElementById('cheerMsg');btn.onclick=function(){var i;do{i=~~(Math.random()*qs.length)}while(i===last&&qs.length>1);last=i;msg.style.opacity='0';msg.style.transform='translateY(10px)';msg.style.transition='none';requestAnimationFrame(function(){msg.textContent=qs[i];msg.style.transition='all .4s ease-out';msg.style.opacity='1';msg.style.transform='translateY(0)'});btn.style.animation='pulse .4s ease-in-out';setTimeout(function(){btn.style.animation=''},400)}}();
+
+/* ===== 4. 白噪音 ===== */
+!function(){var actx=null,cur=null,curKey=null,tip=document.getElementById('noiseTip'),btns=document.querySelectorAll('.noise-item');function ctx(){if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();return actx}function nb(a,d){var n=d*a.sampleRate,b=a.createBuffer(1,n,a.sampleRate),dd=b.getChannelData(0);for(var i=0;i<n;i++)dd[i]=Math.random()*2-1;return b}
+function mkR(a){var s=a.createBufferSource();s.buffer=nb(a,2);s.loop=true;var bp=a.createBiquadFilter();bp.type='bandpass';bp.frequency.value=800;bp.Q.value=.5;var hp=a.createBiquadFilter();hp.type='highpass';hp.frequency.value=200;var g=a.createGain();g.gain.value=.32;s.connect(bp);bp.connect(hp);hp.connect(g);g.connect(a.destination);s.start();var dg=a.createGain();dg.gain.value=.12;dg.connect(a.destination);var iv=setInterval(function(){if(Math.random()>.4)return;var o=a.createOscillator(),gg=a.createGain();o.frequency.value=2e3+Math.random()*4e3;o.type='sine';gg.gain.setValueAtTime(.07,a.currentTime);gg.gain.exponentialRampToValueAtTime(.001,a.currentTime+.06);o.connect(gg);gg.connect(dg);o.start(a.currentTime);o.stop(a.currentTime+.06)},80);return{stop:function(){s.stop();clearInterval(iv);g.disconnect();dg.disconnect()}}}
+function mkC(a){var b=nb(a,2),s1=a.createBufferSource();s1.buffer=b;s1.loop=true;var lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=500;var g1=a.createGain();g1.gain.value=.18;s1.connect(lp);lp.connect(g1);g1.connect(a.destination);s1.start();var s2=a.createBufferSource();s2.buffer=b;s2.loop=true;var bp=a.createBiquadFilter();bp.type='bandpass';bp.frequency.value=1500;bp.Q.value=.8;var g2=a.createGain();g2.gain.value=.1;s2.connect(bp);bp.connect(g2);g2.connect(a.destination);s2.start();var cg=a.createGain();cg.gain.value=.05;cg.connect(a.destination);var iv=setInterval(function(){if(Math.random()>.15)return;var o=a.createOscillator(),g=a.createGain();o.frequency.value=3e3+Math.random()*3e3;o.type='sine';g.gain.setValueAtTime(.04,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.08);o.connect(g);g.connect(cg);o.start(a.currentTime);o.stop(a.currentTime+.08)},300);return{stop:function(){s1.stop();s2.stop();clearInterval(iv);g1.disconnect();g2.disconnect();cg.disconnect()}}}
+function mkF(a){var s=a.createBufferSource();s.buffer=nb(a,2);s.loop=true;var lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=300;var g=a.createGain();g.gain.value=.32;s.connect(lp);lp.connect(g);g.connect(a.destination);s.start();var cg=a.createGain();cg.gain.value=.18;cg.connect(a.destination);var iv=setInterval(function(){if(Math.random()>.3)return;var buf=a.createBuffer(1,a.sampleRate*.04,a.sampleRate),d=buf.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3);var ss=a.createBufferSource();ss.buffer=buf;var hp=a.createBiquadFilter();hp.type='highpass';hp.frequency.value=1e3+Math.random()*3e3;var gg=a.createGain();gg.gain.value=.12+Math.random()*.15;ss.connect(hp);hp.connect(gg);gg.connect(cg);ss.start(a.currentTime)},150);return{stop:function(){s.stop();clearInterval(iv);g.disconnect();cg.disconnect()}}}
+function mkN(a){var ns=[],ma=a.createGain();ma.gain.value=.18;ma.connect(a.destination);[4200,4800,5500].forEach(function(f,idx){var o=a.createOscillator();o.type='sine';o.frequency.value=f;var g=a.createGain();g.gain.value=0;o.connect(g);g.connect(ma);o.start();ns.push(o);var iv=setInterval(function(){var n=a.currentTime;g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(.07,n+.01);g.gain.linearRampToValueAtTime(0,n+.03)},100+idx*30);ns.push({stop:function(){clearInterval(iv)}})});var w=a.createBufferSource();w.buffer=nb(a,2);w.loop=true;var lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=400;var wg=a.createGain();wg.gain.value=.07;w.connect(lp);lp.connect(wg);wg.connect(a.destination);w.start();return{stop:function(){ns.forEach(function(n){n.stop()});w.stop();ma.disconnect();wg.disconnect()}}}
+var mk={rain:mkR,cafe:mkC,fire:mkF,night:mkN},lb={rain:'雨声',cafe:'咖啡馆',fire:'壁炉',night:'虫鸣'};btns.forEach(function(b){b.onclick=function(){var s=this.dataset.s;if(curKey===s&&cur){cur.stop();cur=null;curKey=null;this.classList.remove('on');tip.textContent='';return}if(cur){cur.stop();cur=null}btns.forEach(function(x){x.classList.remove('on')});cur=mk[s](ctx());curKey=s;this.classList.add('on');tip.textContent='正在播放: '+lb[s]+' (点击可暂停)'}})}();
+
+/* ===== 5. 零食 ===== */
+!function(){var it=[{e:'\uD83C\uDF6B',n:'巧克力',k:55},{e:'\uD83C\uDF6A',n:'小饼干',k:40},{e:'\uD83C\uDF6C',n:'糖果',k:25},{e:'\uD83C\uDF6E',n:'布丁',k:70},{e:'\uD83C\uDF53',n:'草莓',k:10},{e:'\uD83E\uDD5B',n:'酸奶',k:60},{e:'\uD83C\uDF5E',n:'面包',k:80},{e:'\uD83E\uDD5C',n:'坚果',k:50}],M=500,tot=0,cn=new Array(it.length).fill(0);var gr=document.getElementById('snackGrid'),ke=document.getElementById('skKcal'),te=document.getElementById('skTip'),be=document.getElementById('skBar'),rb=document.getElementById('skRst');var ts=[{t:0,s:'还没开吃，肚子咕咕叫~'},{t:50,s:'刚开动，继续吃!'},{t:150,s:'能量正在充电中~'},{t:300,s:'能量快满啦，悠着点!'},{t:450,s:'要爆表了！管住嘴呀~'},{t:500,s:'今日额度已满，乖！'}];var pr=['好吃好吃！心情+100','嘎嘎补能量！','吃饱了才有力气工作~','这口零食治愈了一切!','快乐加倍，疲惫减半!','嘴巴在享受，身体在充电~'];function u(){ke.textContent=tot;be.style.width=Math.min(100,tot/M*100)+'%';var s=ts[0].s;for(var i=0;i<ts.length;i++)if(tot>=ts[i].t)s=ts[i].s;te.textContent=s}it.forEach(function(x,i){var el=document.createElement('div');el.className='snack-cell';el.innerHTML='<span class="se">'+x.e+'</span><span class="sn">'+x.n+'</span>';el.onclick=function(){if(tot>=M){toast('今日能量已满~');return}cn[i]++;tot+=x.k;var bd=el.querySelector('.snack-badge');if(bd){bd.textContent=cn[i];bd.style.animation='none';void bd.offsetWidth;bd.style.animation='pop .3s ease-out'}else{bd=document.createElement('div');bd.className='snack-badge';bd.textContent=cn[i];el.appendChild(bd)}el.classList.add('eating');setTimeout(function(){el.classList.remove('eating')},350);u();toast(x.e+' +'+x.k+'kcal  '+pr[~~(Math.random()*pr.length)])};gr.appendChild(el)});rb.onclick=function(){tot=0;cn.fill(0);gr.querySelectorAll('.snack-badge').forEach(function(b){b.remove()});u();toast('已清零!')};u()}();
+
+/* ===== 6. 心情 ===== */
+!function(){var bs=document.querySelectorAll('.mood-btn'),rc=document.getElementById('moodRec'),K='es_mood',sv=localStorage.getItem(K);if(sv){var d=JSON.parse(sv);if(d.date===new Date().toDateString()){bs.forEach(function(b){if(b.dataset.mood===d.mood)b.classList.add('picked')});rc.textContent='今天的心情：'+d.mood+' '+d.label}}bs.forEach(function(b){b.onclick=function(){bs.forEach(function(x){x.classList.remove('picked')});this.classList.add('picked');var m=this.dataset.mood,l=this.dataset.label;rc.textContent='今天的心情：'+m+' '+l;localStorage.setItem(K,JSON.stringify({mood:m,label:l,date:new Date().toDateString()}));for(var i=0;i<5;i++){var h=document.createElement('div');h.className='heart-particle';h.textContent=['\u2764\uFE0F','\uD83D\uDC95','\uD83D\uDC96','\u2728','\uD83C\uDF1F'][~~(Math.random()*5)];h.style.left=(20+Math.random()*60)+'%';h.style.top=(20+Math.random()*40)+'%';h.style.animationDelay=Math.random()*.4+'s';this.appendChild(h);setTimeout(function(e){e.remove()},1400,h)}toast(l+'！记录成功~')}})}();
+
+/* ===== 7. 呼吸 ===== */
+!function(){var ci=document.getElementById('breathCircle'),tx=document.getElementById('breathText'),run=false,tm=null,st=0;var ss=[{text:'吸气... 1234',dur:4e3},{text:'屏住... 1234567',dur:4e3},{text:'呼气... 12345678',dur:4e3}];function go(){var s=ss[st%ss.length];ci.textContent=s.text.split('...')[0]+'...';tx.textContent=s.text;st++;tm=setTimeout(go,s.dur)}ci.onclick=function(){if(run){run=false;clearTimeout(tm);ci.textContent='点击开始';ci.classList.remove('breathing');tx.textContent='跟着节奏深呼吸，放松身心~';st=0}else{run=true;ci.classList.add('breathing');go()}}}();
+
+/* ===== 8. 动漫语录 ===== */
+!function(){var quotes=[
+{q:'不管前方的路有多苦，只要走的方向正确，不管多么崎岖不平，都比站在原地更接近幸福。',s:'宫崎骏 ——《千与千寻》'},
+{q:'人的一生应该为自己而活，应该学着喜欢自己，应该不要太在意别人怎么看我。',s:'路飞 ——《海贼王》'},
+{q:'只要有想见的人，就不是孤身一人。',s:'——《夏目友人帐》'},
+{q:'即使被夺走了什么，也不代表你要放弃一切。',s:'埃伦 ——《进击的巨人》'},
+{q:'正因为生来什么都没有，反而什么都可以得到。',s:'桐谷和人 ——《刀剑神域》'},
+{q:'如果你不介意的话，可以腐烂在一起吗？',s:'——《龙猫》(开玩笑的~)'},
+{q:'满怀希望就是无敌的。',s:'小樱 ——《魔卡少女樱》'},
+{q:'世上只有一种英雄主义，就是在认清生活真相之后依然热爱生活。',s:'焰 ——《魔法少女小圆》'},
+{q:'只要不放弃，总会有办法的。',s:'鸣人 ——《火影忍者》'},
+{q:'连星星都在努力发光，你也要加油呀！',s:'月野兔 ——《美少女战士》'},
+{q:'不相信自己的人，连努力的价值都没有。',s:'凯 ——《火影忍者》'},
+{q:'痛苦的时候就吃好吃的！这是治疗一切的良药！',s:'小当家 ——《中华小当家》'},
+{q:'在这个世界上，真正重要的东西，总是格外柔软。',s:'——《萤火之森》'},
+{q:'虚假的眼泪会伤害别人，虚假的笑容会伤害自己。',s:'鲁路修 ——《Code Geass》'},
+{q:'只要活着就一定会遇到好事的。',s:'——《龙猫》'},
+{q:'不管什么时候，都一定要笑着往前走。',s:'乔巴 ——《海贼王》'},
+{q:'就算全世界都否定你，你也要相信自己。',s:'炭治郎 ——《鬼灭之刃》'},
+{q:'如果不尝试去做那些看似不可能的事，你怎么知道什么是可能的呢？',s:'利威尔 ——《进击的巨人》'},
+{q:'我再也不逃避了！',s:'丁次 ——《火影忍者》'},
+{q:'真正的强大，不是原谅别人，而是放过自己。',s:'——《夏目友人帐》'},
+];var last=-1,qe=document.getElementById('animeQuote'),se=document.getElementById('animeSource'),btn=document.getElementById('animeBtn');btn.onclick=function(){var i;do{i=~~(Math.random()*quotes.length)}while(i===last&&quotes.length>1);last=i;var q=quotes[i];qe.style.opacity='0';qe.style.transition='none';se.style.opacity='0';se.style.transition='none';requestAnimationFrame(function(){qe.textContent='\u300C'+q.q+'\u300D';se.textContent=q.s;qe.style.transition='opacity .5s';qe.style.opacity='1';se.style.transition='opacity .5s .2s';se.style.opacity='1'});btn.style.animation='bounce .5s ease';setTimeout(function(){btn.style.animation=''},500)}}();
+
+/* ===== 9. 桌面宠物 ===== */
+!function(){var pet={hp:70,joy:60,en:50},disp=document.getElementById('petDisplay'),nm=document.getElementById('petName'),md=document.getElementById('petMood'),msg=document.getElementById('petMsg');var hpBar=document.getElementById('petHp'),joyBar=document.getElementById('petJoy'),enBar=document.getElementById('petEn');
+var faces=['\uD83D\uDE3F','\uD83D\uDE3E','\uD83D\uDE38','\uD83D\uDE3B','\uD83D\uDE3A'];// sad angry happy love grin
+var pets=[{e:'\uD83D\uDC31',n:'小橘'},{e:'\uD83D\uDC36',n:'旺财'},{e:'\uD83D\uDC30',n:'团子'},{e:'\uD83D\uDC3C',n:'滚滚'},{e:'\uD83E\uDD8A',n:'小狐'}];
+var pidx=0;var K='es_pet',sv=localStorage.getItem(K);if(sv){var d=JSON.parse(sv);pet=d.stats||pet;pidx=d.pidx||0}
+function save(){localStorage.setItem(K,JSON.stringify({stats:pet,pidx:pidx}))}
+function render(){hpBar.style.width=pet.hp+'%';joyBar.style.width=pet.joy+'%';enBar.style.width=pet.en+'%';disp.textContent=pets[pidx].e;nm.textContent=pets[pidx].n;var avg=(pet.hp+pet.joy+pet.en)/3;md.textContent=avg>80?'心情：超开心!':avg>60?'心情：开心':avg>40?'心情：还行':avg>20?'心情：有点丧':'心情：需要关爱...'}
+render();
+// 点击切换宠物
+disp.onclick=function(){pidx=(pidx+1)%pets.length;render();save();toast('切换到了 '+pets[pidx].n+'!')};
+var acts={feed:{hp:15,joy:5,en:5,msgs:['吧唧吧唧...好好吃!','吃饱饱，心情好~','谢谢投喂!']},pet:{hp:0,joy:20,en:-5,msgs:['呼噜呼噜...好舒服~','蹭蹭蹭~','喵~最喜欢你了!']},play:{hp:-10,joy:15,en:-15,msgs:['嗷呜！追到球了!','好累但好开心!','再来一次！']},sleep:{hp:5,joy:5,en:30,msgs:['zzZ...','做了一个好梦...','充满活力了!']}};
+document.querySelectorAll('.pet-act').forEach(function(b){b.onclick=function(){var a=acts[this.dataset.act];pet.hp=Math.max(0,Math.min(100,pet.hp+a.hp));pet.joy=Math.max(0,Math.min(100,pet.joy+a.joy));pet.en=Math.max(0,Math.min(100,pet.en+a.en));msg.textContent=a.msgs[~~(Math.random()*a.msgs.length)];disp.classList.add('happy');setTimeout(function(){disp.classList.remove('happy')},500);render();save()}});
+// 每分钟自然消耗
+setInterval(function(){pet.hp=Math.max(0,pet.hp-1);pet.joy=Math.max(0,pet.joy-0.5);pet.en=Math.max(0,pet.en-0.5);render();save()},60000)}();
+
+/* ===== 10. 运势 ===== */
+!function(){var ball=document.getElementById('fortuneBall'),res=document.getElementById('fortuneResult'),det=document.getElementById('fortuneDetail');
+var fortunes=[
+{level:'SSR 超大吉',color:'#e91e63',msg:'今天的你自带主角光环，好事都在排队等你!',tip:'幸运物：粉色发圈'},
+{level:'SR 大吉',color:'#9c27b0',msg:'运气爆棚的一天，想什么来什么!',tip:'幸运物：一杯奶茶'},
+{level:'SR 大吉',color:'#7b1fa2',msg:'好运连连，适合做一切想做的事!',tip:'幸运物：巧克力'},
+{level:'R 中吉',color:'#1565c0',msg:'平稳又舒服的一天，小确幸不断~',tip:'幸运物：笑脸贴纸'},
+{level:'R 中吉',color:'#0277bd',msg:'会有意想不到的小惊喜哦!',tip:'幸运物：一首好歌'},
+{level:'R 吉',color:'#2e7d32',msg:'一切都在正轨上，稳稳的幸福~',tip:'幸运物：绿色小植物'},
+{level:'N 小吉',color:'#ef6c00',msg:'虽然普通但很温馨的一天~',tip:'幸运物：热水'},
+{level:'N 末吉',color:'#f57f17',msg:'也许有点小波折，但结局都是好的!',tip:'幸运物：深呼吸三次'},
+];
+var K='es_fortune',saved=localStorage.getItem(K);
+if(saved){var d=JSON.parse(saved);if(d.date===new Date().toDateString()){var f=fortunes[d.idx];res.textContent=f.level;res.style.color=f.color;det.textContent=f.msg+' | '+f.tip;ball.querySelector('.fortune-inner').textContent=f.level.split(' ')[0]}}
+ball.onclick=function(){var sv=localStorage.getItem(K);if(sv){var dd=JSON.parse(sv);if(dd.date===new Date().toDateString()){toast('今天已经占卜过啦，明天再来~');ball.style.animation='shake .5s ease-in-out';setTimeout(function(){ball.style.animation=''},500);return}}
+ball.style.animation='shake .5s ease-in-out';setTimeout(function(){ball.style.animation=''},500);
+var idx=~~(Math.random()*fortunes.length),f=fortunes[idx];
+setTimeout(function(){ball.querySelector('.fortune-inner').textContent=f.level.split(' ')[0];res.textContent=f.level;res.style.color=f.color;det.textContent=f.msg+' | '+f.tip;localStorage.setItem(K,JSON.stringify({idx:idx,date:new Date().toDateString()}))},600)}}();
+
+/* ===== 11. 待办 ===== */
+!function(){var inp=document.getElementById('todoInput'),addBtn=document.getElementById('todoAdd'),list=document.getElementById('todoList'),empty=document.getElementById('todoEmpty');var K='es_todos',todos=JSON.parse(localStorage.getItem(K)||'[]');
+function save(){localStorage.setItem(K,JSON.stringify(todos))}
+function render(){list.innerHTML='';if(todos.length===0){empty.style.display='';return}empty.style.display='none';
+todos.forEach(function(t,i){var li=document.createElement('li');li.className='todo-item';
+var ck=document.createElement('div');ck.className='todo-check'+(t.done?' done':'');ck.textContent=t.done?'\u2713':'';
+var tx=document.createElement('span');tx.className='todo-text'+(t.done?' done':'');tx.textContent=t.text;
+var dl=document.createElement('button');dl.className='todo-del';dl.textContent='\u00D7';
+ck.onclick=function(){todos[i].done=!todos[i].done;save();render();if(todos[i].done)toast('完成一个目标！你太棒了!')};
+dl.onclick=function(){todos.splice(i,1);save();render()};
+li.appendChild(ck);li.appendChild(tx);li.appendChild(dl);list.appendChild(li)})}
+function addTodo(){var v=inp.value.trim();if(!v){toast('写点什么吧~');return}if(todos.length>=20){toast('目标太多啦，先完成几个吧~');return}todos.unshift({text:v,done:false});inp.value='';save();render()}
+addBtn.onclick=addTodo;inp.onkeydown=function(e){if(e.key==='Enter')addTodo()};render()}();
+
+/* ===== Toast ===== */
+function toast(t){var o=document.querySelector('.toast');if(o)o.remove();var e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(function(){e.classList.add('hide');setTimeout(function(){e.remove()},300)},2000)}
+</script>
+</body>
+</html>
